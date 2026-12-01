@@ -9,7 +9,15 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <template id="episode_template">
+        <section class="episode-card"></section>
+        <h2 class="episode-name"></h2>
+        <h3 class="episode-code"></h3>
+        <img class="episode-image" scr="" alt="" />
+        <p class="episode-summary"></p>
+      </template>
+    </div>
 
     <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
     <script src="episodes.js"></script>
@@ -17,4 +25,10 @@
     <!-- Loads YOUR javascript code -->
     <script src="script.js"></script>
   </body>
+  <footer>
+    <p>
+      Episode data provided by
+      <a href="https://www.tvmaze.com/" target="_blank"> TVMaze </a>
+    </p>
+  </footer>
 </html>
