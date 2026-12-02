@@ -1,17 +1,31 @@
 #root {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 15px;
   color: #aaa;
-  max-width: 1100px;
   margin: 0 auto;
   padding: 20px;
   font-family: Arial, Helvetica, sans-serif;
   background: #141414;
 }
-h2,
-h3 {
-  color: white;
+h2 {
+  color: rgb(155, 8, 8);
+  border: 1px solid;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.episode-card {
+  border: 1px;
+  border: 1px;
+  border-style: ridge;
+  border-radius: 5px;
+  padding: 0 20px 20px 20px;
+  text-align: center;
+  margin: 20px;
+  border-radius: 8px;
 }
 footer {
-  text-align: center;
   padding: 20px;
   color: #aaa;
 }
@@ -21,10 +35,4 @@ footer a {
 }
 footer a:hover {
   text-decoration: underline;
-}
-.episode-card {
-  background-color: #222;
-  padding: 20px;
-  margin-bottom: 20px;
-  border-radius: 8px;
 }
