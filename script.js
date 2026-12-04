@@ -12,6 +12,7 @@ const rootElem = document.getElementById("root");
 const episodePage = document.getElementById("episode-page");
 const searchInput = document.getElementById("search-item");
 const episodeTemplate = document.getElementById("episode-template");
+const filteredOutput = document.getElementById("filtered-output");
 function makePageForEpisodes(episodeList) {
   const seasonNumber = String(episodeList.season).padStart(2, "0");
   const episodeNumber = String(episodeList.number).padStart(2, "0");
@@ -33,7 +34,8 @@ function render() {
       episodeList.summary.toLowerCase().includes(state.searchTerm)
     );
   });
-  console.log(filteredFilms, "@@@@@");
+  filteredOutput.textContent = `Displaying ${filteredFilms.length} of ${state.allEpisodes.length}`;
+
   const filmCards = filteredFilms.map(function (episodeList) {
     return makePageForEpisodes(episodeList);
   });
