@@ -7,12 +7,18 @@ const state = {
 function setup() {
   state.allEpisodes = getAllEpisodes();
   render();
+  searchInput.addEventListener("keyup", function () {
+    state.searchTerm = searchInput.value.toLowerCase().trim();
+
+    render();
+  });
 }
 const rootElem = document.getElementById("root");
 const episodePage = document.getElementById("episode-page");
 const searchInput = document.getElementById("search-item");
 const episodeTemplate = document.getElementById("episode-template");
 const filteredOutput = document.getElementById("filtered-output");
+const selectFilm = document.getElementById("select-item");
 function makePageForEpisodes(episodeList) {
   const seasonNumber = String(episodeList.season).padStart(2, "0");
   const episodeNumber = String(episodeList.number).padStart(2, "0");
@@ -26,8 +32,7 @@ function makePageForEpisodes(episodeList) {
   return cloneTemplate;
 }
 function render() {
-  console.log(state.allEpisodes, "<..........");
-  console.log(state.searchTerm, "<........");
+  rootElem.innerHTML = "";
   const filteredFilms = state.allEpisodes.filter(function (episodeList) {
     return (
       episodeList.name.toLowerCase().includes(state.searchTerm) ||
@@ -42,11 +47,5 @@ function render() {
 
   rootElem.append(...filmCards);
 }
-
-searchInput.addEventListener("keyup", function () {
-  state.searchTerm = searchInput.value.toLowerCase().trim();
-  rootElem.innerHTML = "";
-  render();
-});
 
 window.onload = setup;
