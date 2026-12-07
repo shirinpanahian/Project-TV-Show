@@ -9,21 +9,38 @@
   </head>
 
   <body>
-    <div id="root">
-      <template id="episode_template">
-        <section class="episode-card"></section>
-        <h2 class="episode-name"></h2>
-        <h3 class="episode-code"></h3>
-        <img class="episode-image" scr="" alt="" />
-        <p class="episode-summary"></p>
-      </template>
-    </div>
+    <header>
+      <label for="select-item"
+        ><select id="select-item" name="select-item"></select
+      ></label>
+      <label>
+        <input
+          type="search"
+          id="search-item"
+          name="search-item"
+          placeholder="search term"
+        />🔍<span id="filtered-output"></span>
+      </label>
+    </header>
+    <main>
+      <section class="movies-page">
+        <div id="root">
+          <template id="episode-template">
+            <section class="episode-card">
+              <h2 class="episode-name"></h2>
+              <img class="episode-image" scr="" alt="" />
+              <p class="episode-summary"></p>
+            </section>
+          </template>
+        </div>
+      </section>
+    </main>
 
     <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
     <script src="episodes.js"></script>
 
     <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <script src="script.js" type="module"></script>
   </body>
   <footer>
     <p>
