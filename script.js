@@ -14,12 +14,10 @@ function setup() {
   });
 
   const selectFilm = document.getElementById("select-item");
-  state.allEpisodes.forEach((film) => {
-    const seasonNumber = String(film.season).padStart(2, "0");
-    const episodeNumber = String(film.number).padStart(2, "0");
+  state.allEpisodes.forEach((episode) => {
     let option = document.createElement("option");
-    option.value = film.id;
-    option.textContent = `S${seasonNumber}E${episodeNumber} - ${film.name}`;
+    option.value = episode.id;
+    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
     selectFilm.appendChild(option);
   });
   render();
@@ -33,11 +31,9 @@ const episodeTemplate = document.getElementById("episode-template");
 const filteredOutput = document.getElementById("filtered-output");
 
 function makePageForEpisodes(episodeList) {
-  const seasonNumber = String(episodeList.season).padStart(2, "0");
-  const episodeNumber = String(episodeList.number).padStart(2, "0");
   const cloneTemplate = episodeTemplate.content.cloneNode(true);
   cloneTemplate.querySelector("h2").textContent =
-    `${episodeList.name} - S${seasonNumber}E${episodeNumber}`;
+    `${formatEpisodeCode(episodeList)} - ${episodeList.name}`;
   cloneTemplate.querySelector("img").src = episodeList.image.medium;
   cloneTemplate.querySelector("p").innerHTML = episodeList.summary;
   const section = cloneTemplate.querySelector("section");
@@ -66,6 +62,12 @@ function render() {
   });
 
   rootElem.append(...filmCards);
+}
+function formatEpisodeCode(episode) {
+  const season = String(episode.season).padStart(2, "0");
+  const number = String(episode.number).padStart(2, "0");
+
+  return `S${season}E${number}`;
 }
 
 window.onload = setup;
