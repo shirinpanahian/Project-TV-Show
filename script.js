@@ -3,6 +3,25 @@ const state = {
   allEpisodes: [],
   searchTerm: "",
 };
+const cache ={};
+
+async function fetchWithCache(url) {
+if (!cache[url]){
+cache([url]) = fetch(url).response(() =>{
+  if(!response.ok){
+    throw Error(`Request to ${url} failed with status ${response.status}`,);
+  }
+  return response.json();
+} );
+return cache[url];
+}
+}
+
+async function getAllEpisodes() {
+  const url = "https://api.tvmaze.com/shows/82/episodes";
+
+  return await fetchWithCache(url);
+}
 
 function setup() {
   state.allEpisodes = getAllEpisodes();
@@ -63,6 +82,10 @@ function render() {
 
   rootElem.append(...filmCards);
 }
+
+
+
+
 function formatEpisodeCode(episode) {
   const season = String(episode.season).padStart(2, "0");
   const number = String(episode.number).padStart(2, "0");
