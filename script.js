@@ -49,6 +49,7 @@ async function setup() {
   }
 }
 
+
 const selectFilm = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
 const episodePage = document.getElementById("episode-page");
@@ -73,14 +74,7 @@ function selectedFilm() {
   filmCard?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-function render() {
-  rootElem.innerHTML = "";
-  const filteredFilms = state.allEpisodes.filter(function (episode) {
-    return (
-      episode.name.toLowerCase().includes(state.searchTerm) ||
-      episode.summary.toLowerCase().includes(state.searchTerm)
-    );
-  });
+
 
   filteredOutput.textContent = `Displaying ${filteredFilms.length} of ${state.allEpisodes.length}`;
   const filmCards = filteredFilms.map(function (episode) {
