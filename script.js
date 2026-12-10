@@ -23,25 +23,32 @@ async function getAllEpisodes() {
   return await fetchWithCache(url);
 }
 
-function setup() {
-  state.allEpisodes = getAllEpisodes();
-  render();
 
-  searchInput.addEventListener("keyup", function () {
-    state.searchTerm = searchInput.value.toLowerCase().trim();
+async function setup() {
+  try {
+    state.allEpisodes = await getAllEpisodes();
+
     render();
-  });
 
-  const selectFilm = document.getElementById("select-item");
-  state.allEpisodes.forEach((episode) => {
-    let option = document.createElement("option");
-    option.value = episode.id;
-    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
-    selectFilm.appendChild(option);
-  });
-  render();
-  selectFilm.addEventListener("change", selectedFilm);
+    state.allEpisodes.forEach((episode) => {
+      const option = document.createElement("option");
+      option.value = episode.id;
+      option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
+      selectFilm.appendChild(option);
+    });
+
+    searchInput.addEventListener("keyup", function () {
+      state.searchTerm = searchInput.value.toLowerCase().trim();
+      render();
+    });
+
+    selectFilm.addEventListener("change", selectedFilm);
+
+  } catch (error) {
+    console.error("Failed to load episodes:", error);
+  }
 }
+
 const selectFilm = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
 const episodePage = document.getElementById("episode-page");
