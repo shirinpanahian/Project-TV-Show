@@ -1,30 +1,10 @@
-//You can edit ALL of the code here
 const state = {
   allEpisodes: [],
   searchTerm: "",
 };
 
-function setup() {
-  state.allEpisodes = getAllEpisodes();
-  render();
+const cache = {};
 
-  searchInput.addEventListener("keyup", function () {
-    state.searchTerm = searchInput.value.toLowerCase().trim();
-    render();
-  });
-
-  const selectFilm = document.getElementById("select-item");
-  state.allEpisodes.forEach((film) => {
-    const seasonNumber = String(film.season).padStart(2, "0");
-    const episodeNumber = String(film.number).padStart(2, "0");
-    let option = document.createElement("option");
-    option.value = film.id;
-    option.textContent = `S${seasonNumber}E${episodeNumber} - ${film.name}`;
-    selectFilm.appendChild(option);
-  });
-  render();
-  selectFilm.addEventListener("change", selectedFilm);
-}
 const selectFilm = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
 const episodePage = document.getElementById("episode-page");
@@ -32,27 +12,92 @@ const searchInput = document.getElementById("search-item");
 const episodeTemplate = document.getElementById("episode-template");
 const filteredOutput = document.getElementById("filtered-output");
 
+// Fetch data and save it in cache
+function fetchWithCache(url) {
+  if (!cache[url]) {
+    cache[url] = fetch(url)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(
+            `Request to ${url} failed with status ${response.status}`,
+          );
+        }
+        return response.json();
+      })
+      .catch((error) => {
+        delete cache[url];
+        throw error;
+      });
+  }
+
+  return cache[url];
+}
+
+// Get all episodes
+async function getAllEpisodes() {
+  const url = "https://api.tvmaze.com/shows/82/episodes";
+  return await fetchWithCache(url);
+}
+
+// Setup the application
+async function setup() {
+  const status = document.getElementById("status");
+  try {
+    state.allEpisodes = await getAllEpisodes();
+    status.style.display = "none"; //hide the message
+    render();
+
+    state.allEpisodes.forEach((episode) => {
+      const option = document.createElement("option");
+      option.value = episode.id;
+      option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
+      selectFilm.appendChild(option);
+    });
+
+    searchInput.addEventListener("keyup", function () {
+      state.searchTerm = searchInput.value.toLowerCase().trim();
+      render();
+    });
+
+    selectFilm.addEventListener("change", selectedFilm);
+  } catch (error) {
+    status.textContent = "Oops! Something went wrong. Please try again later.";
+    console.error("Failed to load episodes:", error);
+  }
+}
+
+// Create an episode card
 function makePageForEpisodes(episodeList) {
-  const seasonNumber = String(episodeList.season).padStart(2, "0");
-  const episodeNumber = String(episodeList.number).padStart(2, "0");
   const cloneTemplate = episodeTemplate.content.cloneNode(true);
+
   cloneTemplate.querySelector("h2").textContent =
-    `${episodeList.name} - S${seasonNumber}E${episodeNumber}`;
+    `${formatEpisodeCode(episodeList)} - ${episodeList.name}`;
+
   cloneTemplate.querySelector("img").src = episodeList.image.medium;
+
   cloneTemplate.querySelector("p").innerHTML = episodeList.summary;
+
   const section = cloneTemplate.querySelector("section");
   section.id = episodeList.id;
 
   return cloneTemplate;
 }
+
+// Select an episode from dropdown
 function selectedFilm() {
   const selectedId = selectFilm.value;
   const filmCard = document.getElementById(selectedId);
-  filmCard?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  filmCard?.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+  });
 }
 
+// Render episodes
 function render() {
   rootElem.innerHTML = "";
+
   const filteredFilms = state.allEpisodes.filter(function (episode) {
     return (
       episode.name.toLowerCase().includes(state.searchTerm) ||
@@ -61,11 +106,20 @@ function render() {
   });
 
   filteredOutput.textContent = `Displaying ${filteredFilms.length} of ${state.allEpisodes.length}`;
+
   const filmCards = filteredFilms.map(function (episode) {
     return makePageForEpisodes(episode);
   });
 
   rootElem.append(...filmCards);
+}
+
+// Format episode code
+function formatEpisodeCode(episode) {
+  const season = String(episode.season).padStart(2, "0");
+  const number = String(episode.number).padStart(2, "0");
+
+  return `S${season}E${number}`;
 }
 
 window.onload = setup;
