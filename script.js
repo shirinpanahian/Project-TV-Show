@@ -1,33 +1,50 @@
-//You can edit ALL of the code here
 const state = {
   allEpisodes: [],
   searchTerm: "",
 };
-const cache ={};
 
-async function fetchWithCache(url) {
-if (!cache[url]){
-cache([url]) = fetch(url).response(() =>{
-  if(!response.ok){
-    throw Error(`Request to ${url} failed with status ${response.status}`,);
+const cache = {};
+
+const selectFilm = document.getElementById("select-item");
+const rootElem = document.getElementById("root");
+const episodePage = document.getElementById("episode-page");
+const searchInput = document.getElementById("search-item");
+const episodeTemplate = document.getElementById("episode-template");
+const filteredOutput = document.getElementById("filtered-output");
+
+// Fetch data and save it in cache
+function fetchWithCache(url) {
+  if (!cache[url]) {
+    cache[url] = fetch(url)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(
+            `Request to ${url} failed with status ${response.status}`,
+          );
+        }
+        return response.json();
+      })
+      .catch((error) => {
+        delete cache[url];
+        throw error;
+      });
   }
-  return response.json();
-} );
-return cache[url];
-}
+
+  return cache[url];
 }
 
+// Get all episodes
 async function getAllEpisodes() {
   const url = "https://api.tvmaze.com/shows/82/episodes";
-
   return await fetchWithCache(url);
 }
 
-
+// Setup the application
 async function setup() {
+  const status = document.getElementById("status");
   try {
     state.allEpisodes = await getAllEpisodes();
-
+    status.style.display = "none"; //hide the message
     render();
 
     state.allEpisodes.forEach((episode) => {
@@ -43,40 +60,53 @@ async function setup() {
     });
 
     selectFilm.addEventListener("change", selectedFilm);
-
   } catch (error) {
+    status.textContent = "Oops! Something went wrong. Please try again later.";
     console.error("Failed to load episodes:", error);
   }
 }
 
-
-const selectFilm = document.getElementById("select-item");
-const rootElem = document.getElementById("root");
-const episodePage = document.getElementById("episode-page");
-const searchInput = document.getElementById("search-item");
-const episodeTemplate = document.getElementById("episode-template");
-const filteredOutput = document.getElementById("filtered-output");
-
+// Create an episode card
 function makePageForEpisodes(episodeList) {
   const cloneTemplate = episodeTemplate.content.cloneNode(true);
+
   cloneTemplate.querySelector("h2").textContent =
     `${formatEpisodeCode(episodeList)} - ${episodeList.name}`;
+
   cloneTemplate.querySelector("img").src = episodeList.image.medium;
+
   cloneTemplate.querySelector("p").innerHTML = episodeList.summary;
+
   const section = cloneTemplate.querySelector("section");
   section.id = episodeList.id;
 
   return cloneTemplate;
 }
+
+// Select an episode from dropdown
 function selectedFilm() {
   const selectedId = selectFilm.value;
   const filmCard = document.getElementById(selectedId);
-  filmCard?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  filmCard?.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+  });
 }
 
+// Render episodes
+function render() {
+  rootElem.innerHTML = "";
 
+  const filteredFilms = state.allEpisodes.filter(function (episode) {
+    return (
+      episode.name.toLowerCase().includes(state.searchTerm) ||
+      episode.summary.toLowerCase().includes(state.searchTerm)
+    );
+  });
 
   filteredOutput.textContent = `Displaying ${filteredFilms.length} of ${state.allEpisodes.length}`;
+
   const filmCards = filteredFilms.map(function (episode) {
     return makePageForEpisodes(episode);
   });
@@ -84,9 +114,7 @@ function selectedFilm() {
   rootElem.append(...filmCards);
 }
 
-
-
-
+// Format episode code
 function formatEpisodeCode(episode) {
   const season = String(episode.season).padStart(2, "0");
   const number = String(episode.number).padStart(2, "0");
