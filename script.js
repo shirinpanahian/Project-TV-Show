@@ -45,25 +45,21 @@ async function setup() {
   try {
     state.allEpisodes = await getAllEpisodes();
     status.style.display = "none"; //hide the message
+    pouplateSelect();
     render();
-
-    state.allEpisodes.forEach((episode) => {
-      const option = document.createElement("option");
-      option.value = episode.id;
-      option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
-      selectFilm.appendChild(option);
-    });
-
-    searchInput.addEventListener("keyup", function () {
-      state.searchTerm = searchInput.value.toLowerCase().trim();
-      render();
-    });
-
-    selectFilm.addEventListener("change", selectedFilm);
   } catch (error) {
     status.textContent = "Oops! Something went wrong. Please try again later.";
     console.error("Failed to load episodes:", error);
   }
+}
+
+function pouplateSelect() {
+  state.allEpisodes.forEach((episode) => {
+    const option = document.createElement("option");
+    option.value = episode.id;
+    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
+    selectFilm.appendChild(option);
+  });
 }
 
 // Create an episode card
@@ -82,7 +78,7 @@ function makePageForEpisodes(episodeList) {
 
   return cloneTemplate;
 }
-
+selectFilm.addEventListener("change", selectedFilm);
 // Select an episode from dropdown
 function selectedFilm() {
   const selectedId = selectFilm.value;
@@ -93,6 +89,10 @@ function selectedFilm() {
     block: "center",
   });
 }
+searchInput.addEventListener("keyup", function () {
+  state.searchTerm = searchInput.value.toLowerCase().trim();
+  render();
+});
 
 // Render episodes
 function render() {
